@@ -1,0 +1,116 @@
+export interface FormData {
+  namaMinuman: string;
+  subJudul: string;
+  beverageDuplicationBy: string;
+  recipeTutorBy: string;
+  footerKecil: string;
+  footerBesar: string;
+  temaDesain: string;
+  gayaDesain: string;
+  tingkatOrnamen: string;
+  posisiFoto: string;
+  colors: string[];
+  bijiKopi: string;
+  iceCubeMethod: string;
+  jumlahIceCube: string;
+  yield: string;
+  ingredients: string[];
+  tools: string[];
+  directions: string[];
+}
+
+export const defaultFormData: FormData = {
+  namaMinuman: "",
+  subJudul: "",
+  beverageDuplicationBy: "",
+  recipeTutorBy: "",
+  footerKecil: "",
+  footerBesar: "",
+  temaDesain: "Modern Coffee",
+  gayaDesain: "Coffee Academy",
+  tingkatOrnamen: "Sedang",
+  posisiFoto: "Kiri",
+  colors: [],
+  bijiKopi: "Garden Strawberry",
+  iceCubeMethod: "All In Serving Glass",
+  jumlahIceCube: "",
+  yield: "",
+  ingredients: [
+    "15gr Arabica Coffee Beans - {bijiKopi} from Semekar roastery",
+    "200ml Water",
+    "Ice Cubes 80-100gr",
+  ],
+  tools: [
+    "V60 Dripper",
+    "V60 Paper Filter",
+    "Server",
+    "Gooseneck Kettle",
+    "Scale",
+    "Timer",
+    "Grinder",
+    "Serving Glass",
+  ],
+  directions: [
+    "Heat water to 92-94°C",
+    "Weigh the coffee beans in a measuring cup with a 15-gram dose",
+    "Grind the coffee beans to a fine to medium grind",
+    "Place the serving glass on the scale",
+    "Position the dripper over the serving glass",
+    "Pour the hot water in 3 stages: I. Total 30ml in 30 seconds, II. Total 100ml in 1 minute 10 seconds, III. Total 225ml in 2 minutes 15 seconds",
+  ],
+};
+
+export const TEMA_DESAIN_OPTIONS = [
+  "Modern Coffee",
+  "Vintage Coffee",
+  "Luxury Coffee",
+  "Coffee Academy",
+  "Coffee Workshop",
+  "Minimalist Coffee",
+  "Retro Coffee",
+  "Tropical Coffee",
+  "Floral Coffee",
+  "Cafe Style",
+  "Editorial Coffee",
+  "Magazine Coffee",
+];
+
+export const GAYA_DESAIN_OPTIONS = [
+  "Coffee Academy",
+  "Magazine",
+  "Editorial",
+  "Premium Cafe",
+  "Infographic",
+  "Workshop Guide",
+];
+
+export const TINGKAT_ORNAMEN_OPTIONS = ["Minimal", "Sedang", "Ramai"];
+
+export const POSISI_FOTO_OPTIONS = ["Kiri", "Kanan", "Atas", "Bawah", "Tengah"];
+
+export const BIJI_KOPI_OPTIONS = ["Garden Strawberry", "Prestige Berry"];
+
+export const ICE_CUBE_METHOD_OPTIONS = [
+  "All In Serving Glass",
+  "All In Serving Kettle",
+  "50:50 Method",
+];
+
+export const PRESET_COLORS = [
+  { name: "Navy Blue", value: "#1a365d" },
+  { name: "Black", value: "#1a1a1a" },
+  { name: "Deep Red", value: "#7f1d1d" },
+  { name: "Forest Green", value: "#14532d" },
+  { name: "Burgundy", value: "#5b1a3a" },
+  { name: "Dark Brown", value: "#3e2723" },
+  { name: "Charcoal", value: "#374151" },
+  { name: "Midnight Purple", value: "#2e1065" },
+  { name: "Teal", value: "#115e59" },
+  { name: "Gold", value: "#854d0e" },
+  { name: "Cream", value: "#fef3c7" },
+  { name: "White", value: "#f5f5f5" },
+  { name: "Slate", value: "#475569" },
+  { name: "Espresso", value: "#2c1810" },
+  { name: "Mocha", value: "#5c3d2e" },
+  { name: "Caramel", value: "#b8860b" },
+];

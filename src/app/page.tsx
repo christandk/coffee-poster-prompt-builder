@@ -1,65 +1,478 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useCallback } from "react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+
+import { BasicInfoSection } from "@/components/sections/basic-info-section";
+import { DesignSettingsSection } from "@/components/sections/design-settings-section";
+import { ColorSettingsSection } from "@/components/sections/color-settings-section";
+import { RecipeOptionsSection } from "@/components/sections/recipe-options-section";
+import { DynamicListSection } from "@/components/sections/dynamic-list-section";
+import { PromptPreview } from "@/components/prompt-preview";
+import { generatePrompt, validateForm } from "@/lib/prompt-generator";
+import { FormData, defaultFormData } from "@/lib/types";
+
+import {
+  Coffee,
+  Sparkles,
+  RotateCcw,
+  Info,
+  Palette,
+  Paintbrush,
+  Bean,
+  ChefHat,
+  Wrench,
+  ListOrdered,
+  Zap,
+} from "lucide-react";
 
 export default function Home() {
+  const [formData, setFormData] = useState<FormData>({ ...defaultFormData });
+  const [generatedPrompt, setGeneratedPrompt] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [openAccordions, setOpenAccordions] = useState<string[]>([
+    "basic-info",
+    "design-settings",
+  ]);
+
+  const handleFieldChange = useCallback(
+    (field: keyof FormData, value: string) => {
+      setFormData((prev) => ({ ...prev, [field]: value }));
+    },
+    []
+  );
+
+  const handleColorsChange = useCallback((colors: string[]) => {
+    setFormData((prev) => ({ ...prev, colors }));
+  }, []);
+
+  const handleIngredientsChange = useCallback((ingredients: string[]) => {
+    setFormData((prev) => ({ ...prev, ingredients }));
+  }, []);
+
+  const handleToolsChange = useCallback((tools: string[]) => {
+    setFormData((prev) => ({ ...prev, tools }));
+  }, []);
+
+  const handleDirectionsChange = useCallback((directions: string[]) => {
+    setFormData((prev) => ({ ...prev, directions }));
+  }, []);
+
+  const handleGenerate = useCallback(async () => {
+    const errors = validateForm(formData);
+    if (errors.length > 0) {
+      errors.forEach((error) =>
+        toast.error(error, {
+          style: {
+            background: "white",
+            border: "1px solid oklch(0.55 0.22 25 / 0.3)",
+            color: "oklch(0.18 0.01 55)",
+          },
+        })
+      );
+      // Open all accordions to show errors
+      setOpenAccordions([
+        "basic-info",
+        "design-settings",
+        "color-settings",
+        "recipe-options",
+        "ingredients",
+        "tools",
+        "directions",
+      ]);
+      return;
+    }
+
+    setIsGenerating(true);
+    // Simulate brief generation delay for better UX
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    const prompt = generatePrompt(formData);
+    setGeneratedPrompt(prompt);
+    setIsGenerating(false);
+    toast.success("Prompt generated successfully!", {
+      description: "You can now copy it and paste into ChatGPT.",
+    });
+  }, [formData]);
+
+  const handleReset = useCallback(() => {
+    setFormData({ ...defaultFormData });
+    setGeneratedPrompt("");
+    setOpenAccordions(["basic-info", "design-settings"]);
+    toast("Form has been reset", {
+      description: "All fields have been cleared to defaults.",
+    });
+  }, []);
+
+  const filledFields = [
+    formData.namaMinuman,
+    formData.subJudul,
+    formData.beverageDuplicationBy,
+    formData.recipeTutorBy,
+  ].filter((f) => f.trim() !== "").length;
+  const totalRequiredFields = 2;
+  const completionPercentage = Math.min(
+    Math.round(
+      ((filledFields +
+        (formData.colors.length > 0 ? 1 : 0) +
+        (formData.ingredients.filter((i) => i.trim()).length > 0 ? 1 : 0) +
+        (formData.tools.filter((t) => t.trim()).length > 0 ? 1 : 0) +
+        (formData.directions.filter((d) => d.trim()).length > 0 ? 1 : 0)) /
+        (totalRequiredFields + 4)) *
+        100
+    ),
+    100
+  );
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="sticky top-0 z-50 border-b border-border/60 bg-white/80 backdrop-blur-xl">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-coffee-light to-coffee flex items-center justify-center shadow-lg shadow-coffee/20">
+              <Coffee className="h-5 w-5 text-white" />
+            </div>
+            <div>
+              <h1 className="text-base sm:text-lg font-bold gradient-text leading-tight">
+                Coffee Poster Prompt Builder
+              </h1>
+              <p className="text-[10px] sm:text-xs text-muted-foreground/60 hidden sm:block">
+                Generate prompts for ChatGPT Image Generator
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="hidden sm:flex items-center gap-2">
+              <div className="h-1.5 w-24 rounded-full bg-secondary overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-coffee to-coffee-light transition-all duration-500 ease-out"
+                  style={{ width: `${completionPercentage}%` }}
+                />
+              </div>
+              <span className="text-[10px] text-muted-foreground/50 font-medium">
+                {completionPercentage}%
+              </span>
+            </div>
+            <Badge
+              variant="secondary"
+              className="text-[10px] bg-coffee/10 text-coffee-light border-0"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+              <Zap className="h-3 w-3 mr-1" />
+              No AI API
+            </Badge>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left Column - Form */}
+          <div className="lg:col-span-7 space-y-4">
+            <Card className="glass-card border-border/40 overflow-hidden">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-coffee-light" />
+                  Build Your Prompt
+                </CardTitle>
+                <CardDescription className="text-xs text-muted-foreground/60">
+                  Fill in the details below to generate a ChatGPT image prompt
+                  for your coffee poster.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="pt-2">
+                <Accordion
+                  multiple
+                  value={openAccordions}
+                  onValueChange={(value) => setOpenAccordions(value as string[])}
+                  className="space-y-2"
+                >
+                  {/* Section 1: Basic Information */}
+                  <AccordionItem
+                    value="basic-info"
+                    className="border border-border/30 rounded-xl px-4 data-[state=open]:bg-secondary/20 transition-colors duration-200"
+                  >
+                    <AccordionTrigger className="py-3 hover:no-underline group">
+                      <div className="flex items-center gap-3">
+                        <div className="h-7 w-7 rounded-lg bg-coffee/10 flex items-center justify-center group-hover:bg-coffee/20 transition-colors">
+                          <Info className="h-3.5 w-3.5 text-coffee-light" />
+                        </div>
+                        <div className="text-left">
+                          <span className="text-sm font-medium">
+                            Basic Information
+                          </span>
+                          <span className="text-[10px] text-muted-foreground/50 block">
+                            Nama minuman, subtitle, credits
+                          </span>
+                        </div>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="pb-4 pt-1">
+                      <BasicInfoSection
+                        formData={formData}
+                        onChange={handleFieldChange}
+                      />
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  {/* Section 2: Design Settings */}
+                  <AccordionItem
+                    value="design-settings"
+                    className="border border-border/30 rounded-xl px-4 data-[state=open]:bg-secondary/20 transition-colors duration-200"
+                  >
+                    <AccordionTrigger className="py-3 hover:no-underline group">
+                      <div className="flex items-center gap-3">
+                        <div className="h-7 w-7 rounded-lg bg-coffee/10 flex items-center justify-center group-hover:bg-coffee/20 transition-colors">
+                          <Palette className="h-3.5 w-3.5 text-coffee-light" />
+                        </div>
+                        <div className="text-left">
+                          <span className="text-sm font-medium">
+                            Design Settings
+                          </span>
+                          <span className="text-[10px] text-muted-foreground/50 block">
+                            Tema, gaya, ornamen, posisi foto
+                          </span>
+                        </div>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="pb-4 pt-1">
+                      <DesignSettingsSection
+                        formData={formData}
+                        onChange={handleFieldChange}
+                      />
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  {/* Section 3: Color Settings */}
+                  <AccordionItem
+                    value="color-settings"
+                    className="border border-border/30 rounded-xl px-4 data-[state=open]:bg-secondary/20 transition-colors duration-200"
+                  >
+                    <AccordionTrigger className="py-3 hover:no-underline group">
+                      <div className="flex items-center gap-3">
+                        <div className="h-7 w-7 rounded-lg bg-coffee/10 flex items-center justify-center group-hover:bg-coffee/20 transition-colors">
+                          <Paintbrush className="h-3.5 w-3.5 text-coffee-light" />
+                        </div>
+                        <div className="text-left">
+                          <span className="text-sm font-medium">
+                            Color Settings
+                          </span>
+                          <span className="text-[10px] text-muted-foreground/50 block">
+                            {formData.colors.length > 0
+                              ? `${formData.colors.length} color${formData.colors.length > 1 ? "s" : ""} selected`
+                              : "Choose your color palette"}
+                          </span>
+                        </div>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="pb-4 pt-1">
+                      <ColorSettingsSection
+                        colors={formData.colors}
+                        onChange={handleColorsChange}
+                      />
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  {/* Section 4: Recipe Options */}
+                  <AccordionItem
+                    value="recipe-options"
+                    className="border border-border/30 rounded-xl px-4 data-[state=open]:bg-secondary/20 transition-colors duration-200"
+                  >
+                    <AccordionTrigger className="py-3 hover:no-underline group">
+                      <div className="flex items-center gap-3">
+                        <div className="h-7 w-7 rounded-lg bg-coffee/10 flex items-center justify-center group-hover:bg-coffee/20 transition-colors">
+                          <Bean className="h-3.5 w-3.5 text-coffee-light" />
+                        </div>
+                        <div className="text-left">
+                          <span className="text-sm font-medium">
+                            Recipe Options
+                          </span>
+                          <span className="text-[10px] text-muted-foreground/50 block">
+                            Biji kopi, ice cube, yield
+                          </span>
+                        </div>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="pb-4 pt-1">
+                      <RecipeOptionsSection
+                        formData={formData}
+                        onChange={handleFieldChange}
+                      />
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  {/* Section 5: Ingredients */}
+                  <AccordionItem
+                    value="ingredients"
+                    className="border border-border/30 rounded-xl px-4 data-[state=open]:bg-secondary/20 transition-colors duration-200"
+                  >
+                    <AccordionTrigger className="py-3 hover:no-underline group">
+                      <div className="flex items-center gap-3">
+                        <div className="h-7 w-7 rounded-lg bg-coffee/10 flex items-center justify-center group-hover:bg-coffee/20 transition-colors">
+                          <ChefHat className="h-3.5 w-3.5 text-coffee-light" />
+                        </div>
+                        <div className="text-left">
+                          <span className="text-sm font-medium">
+                            Ingredients
+                          </span>
+                          <span className="text-[10px] text-muted-foreground/50 block">
+                            {formData.ingredients.filter((i) => i.trim())
+                              .length > 0
+                              ? `${formData.ingredients.filter((i) => i.trim()).length} ingredient${formData.ingredients.filter((i) => i.trim()).length > 1 ? "s" : ""} added`
+                              : "Add your ingredients"}
+                          </span>
+                        </div>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="pb-4 pt-1">
+                      <DynamicListSection
+                        items={formData.ingredients}
+                        onChange={handleIngredientsChange}
+                        placeholder="Ingredient"
+                        addLabel="Add Ingredient"
+                        emptyMessage="No ingredients added yet"
+                      />
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  {/* Section 6: Tools */}
+                  <AccordionItem
+                    value="tools"
+                    className="border border-border/30 rounded-xl px-4 data-[state=open]:bg-secondary/20 transition-colors duration-200"
+                  >
+                    <AccordionTrigger className="py-3 hover:no-underline group">
+                      <div className="flex items-center gap-3">
+                        <div className="h-7 w-7 rounded-lg bg-coffee/10 flex items-center justify-center group-hover:bg-coffee/20 transition-colors">
+                          <Wrench className="h-3.5 w-3.5 text-coffee-light" />
+                        </div>
+                        <div className="text-left">
+                          <span className="text-sm font-medium">Tools</span>
+                          <span className="text-[10px] text-muted-foreground/50 block">
+                            {formData.tools.filter((t) => t.trim()).length > 0
+                              ? `${formData.tools.filter((t) => t.trim()).length} tool${formData.tools.filter((t) => t.trim()).length > 1 ? "s" : ""} added`
+                              : "Add brewing tools"}
+                          </span>
+                        </div>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="pb-4 pt-1">
+                      <DynamicListSection
+                        items={formData.tools}
+                        onChange={handleToolsChange}
+                        placeholder="Tool"
+                        addLabel="Add Tool"
+                        emptyMessage="No tools added yet"
+                      />
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  {/* Section 7: Directions */}
+                  <AccordionItem
+                    value="directions"
+                    className="border border-border/30 rounded-xl px-4 data-[state=open]:bg-secondary/20 transition-colors duration-200"
+                  >
+                    <AccordionTrigger className="py-3 hover:no-underline group">
+                      <div className="flex items-center gap-3">
+                        <div className="h-7 w-7 rounded-lg bg-coffee/10 flex items-center justify-center group-hover:bg-coffee/20 transition-colors">
+                          <ListOrdered className="h-3.5 w-3.5 text-coffee-light" />
+                        </div>
+                        <div className="text-left">
+                          <span className="text-sm font-medium">
+                            Directions
+                          </span>
+                          <span className="text-[10px] text-muted-foreground/50 block">
+                            {formData.directions.filter((d) => d.trim())
+                              .length > 0
+                              ? `${formData.directions.filter((d) => d.trim()).length} step${formData.directions.filter((d) => d.trim()).length > 1 ? "s" : ""} added`
+                              : "Add brewing steps"}
+                          </span>
+                        </div>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="pb-4 pt-1">
+                      <DynamicListSection
+                        items={formData.directions}
+                        onChange={handleDirectionsChange}
+                        placeholder="Step"
+                        addLabel="Add Step"
+                        emptyMessage="No steps added yet"
+                      />
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+
+                {/* Action Buttons */}
+                <Separator className="my-5 bg-border/30" />
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Button
+                    onClick={handleGenerate}
+                    disabled={isGenerating}
+                    className="flex-1 bg-gradient-to-r from-coffee to-coffee-light hover:from-coffee-light hover:to-amber-warm text-white font-semibold h-11 shadow-lg shadow-coffee/20 transition-all duration-300 hover:shadow-coffee-light/30"
+                  >
+                    {isGenerating ? (
+                      <>
+                        <div className="h-4 w-4 mr-2 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                        Generating...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-4 w-4 mr-2" />
+                        Generate Prompt
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    onClick={handleReset}
+                    variant="outline"
+                    className="border-border/50 text-muted-foreground hover:text-foreground hover:bg-secondary/50 h-11 transition-all duration-200"
+                  >
+                    <RotateCcw className="h-4 w-4 mr-2" />
+                    Reset Form
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Right Column - Prompt Preview */}
+          <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-[65px]">
+              <PromptPreview
+                prompt={generatedPrompt}
+                isGenerating={isGenerating}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <footer className="border-t border-border/30 mt-8">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <p className="text-[11px] text-muted-foreground/40">
+            Coffee Poster Prompt Builder — Generate prompts, not images.
+          </p>
+          <p className="text-[10px] text-muted-foreground/30">
+            No AI APIs • No Backend • Local State Only
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </footer>
+    </main>
   );
 }
