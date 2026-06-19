@@ -1,3 +1,10 @@
+export type ThemeMode = "preset" | "custom";
+
+export interface AdditionalInfo {
+  label: string;
+  value: string;
+}
+
 export interface FormData {
   namaMinuman: string;
   subJudul: string;
@@ -5,29 +12,44 @@ export interface FormData {
   recipeTutorBy: string;
   footerKecil: string;
   footerBesar: string;
+  
+  themeMode: ThemeMode;
   temaDesain: string;
+  customTemaDesain: string;
   gayaDesain: string;
+  customGayaDesain: string;
   tingkatOrnamen: string;
   posisiFoto: string;
+  
   colors: string[];
+  
+  // V60 Specific
   bijiKopi: string;
   iceCubeMethod: string;
   jumlahIceCube: string;
   yield: string;
+  
+  // Custom Poster Specific
+  additionalInfo: AdditionalInfo[];
+  
+  // Shared lists
   ingredients: string[];
   tools: string[];
   directions: string[];
 }
 
-export const defaultFormData: FormData = {
+export const defaultV60FormData: FormData = {
   namaMinuman: "",
   subJudul: "",
   beverageDuplicationBy: "",
   recipeTutorBy: "",
   footerKecil: "",
   footerBesar: "",
+  themeMode: "preset",
   temaDesain: "Modern Coffee",
+  customTemaDesain: "",
   gayaDesain: "Coffee Academy",
+  customGayaDesain: "",
   tingkatOrnamen: "Sedang",
   posisiFoto: "Kiri",
   colors: [],
@@ -35,6 +57,7 @@ export const defaultFormData: FormData = {
   iceCubeMethod: "All In Serving Glass",
   jumlahIceCube: "",
   yield: "",
+  additionalInfo: [],
   ingredients: [
     "15gr Arabica Coffee Beans - {bijiKopi} from Semekar roastery",
     "200ml Water",
@@ -58,6 +81,31 @@ export const defaultFormData: FormData = {
     "Position the dripper over the serving glass",
     "Pour the hot water in 3 stages: I. Total 30ml in 30 seconds, II. Total 100ml in 1 minute 10 seconds, III. Total 225ml in 2 minutes 15 seconds",
   ],
+};
+
+export const defaultCustomFormData: FormData = {
+  namaMinuman: "",
+  subJudul: "",
+  beverageDuplicationBy: "",
+  recipeTutorBy: "",
+  footerKecil: "",
+  footerBesar: "",
+  themeMode: "preset",
+  temaDesain: "Modern Coffee",
+  customTemaDesain: "",
+  gayaDesain: "Coffee Academy",
+  customGayaDesain: "",
+  tingkatOrnamen: "Sedang",
+  posisiFoto: "Kiri",
+  colors: [],
+  bijiKopi: "",
+  iceCubeMethod: "",
+  jumlahIceCube: "",
+  yield: "",
+  additionalInfo: [{ label: "", value: "" }],
+  ingredients: [""],
+  tools: [""],
+  directions: [""],
 };
 
 export const TEMA_DESAIN_OPTIONS = [
