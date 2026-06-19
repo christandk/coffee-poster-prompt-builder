@@ -538,10 +538,16 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="border-t border-border/30 mt-8">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="text-[11px] text-muted-foreground/40">
-            Coffee Poster Prompt Builder — Generate prompts, not images.
-          </p>
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3">
+            <p className="text-[12px] font-medium text-muted-foreground/80">
+              Created by : Christan
+            </p>
+            <span className="hidden sm:inline text-border/50">•</span>
+            <p className="text-[11px] text-muted-foreground/40">
+              Coffee Poster Prompt Builder — Generate prompts, not images.
+            </p>
+          </div>
           <p className="text-[10px] text-muted-foreground/30">
             No AI APIs • No Backend • Local State Only
           </p>
