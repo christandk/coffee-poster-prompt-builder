@@ -89,6 +89,8 @@ export default function Home() {
     setFormData((prev) => ({ ...prev, additionalInfo }));
   }, [setFormData]);
 
+  const previewRef = useRef<HTMLDivElement>(null);
+
   const handleGenerate = useCallback(async () => {
     const errors = validateForm(formData, activeTab);
     if (errors.length > 0) {
@@ -124,6 +126,13 @@ export default function Home() {
     toast.success("Prompt generated successfully!", {
       description: "You can now copy it and paste into ChatGPT.",
     });
+
+    // Auto-scroll to preview on mobile devices
+    if (window.innerWidth < 1024 && previewRef.current) {
+      setTimeout(() => {
+        previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 100);
+    }
   }, [formData, activeTab]);
 
   const handleReset = useCallback(() => {
@@ -137,6 +146,11 @@ export default function Home() {
     toast("Form has been reset", {
       description: `All fields in the ${activeTab === "v60" ? "V60" : "Custom"} tab have been cleared to defaults.`,
     });
+    
+    // Auto-scroll to top on mobile
+    if (window.innerWidth < 1024) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }, [activeTab]);
 
   const completionPercentage = useMemo(() => {
@@ -489,41 +503,43 @@ export default function Home() {
                     </AccordionItem>
                   </Accordion>
 
-                  {/* Action Buttons */}
-                  <Separator className="my-5 bg-border/30" />
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <Button
-                      onClick={handleGenerate}
-                      disabled={isGenerating}
-                      className="flex-1 bg-gradient-to-r from-coffee to-coffee-light hover:from-coffee-light hover:to-amber-warm text-white font-semibold h-11 shadow-lg shadow-coffee/20 transition-all duration-300 hover:shadow-coffee-light/30"
-                    >
-                      {isGenerating ? (
-                        <>
-                          <div className="h-4 w-4 mr-2 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                          Generating...
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="h-4 w-4 mr-2" />
-                          Generate Prompt
-                        </>
-                      )}
-                    </Button>
-                    <Button
-                      onClick={handleReset}
-                      variant="outline"
-                      className="border-border/50 text-muted-foreground hover:text-foreground hover:bg-secondary/50 h-11 transition-all duration-200"
-                    >
-                      <RotateCcw className="h-4 w-4 mr-2" />
-                      Reset Form
-                    </Button>
+                  {/* Action Buttons (Desktop only layout, mobile is fixed at bottom) */}
+                  <div className="hidden lg:block mt-5">
+                    <Separator className="mb-5 bg-border/30" />
+                    <div className="flex flex-row gap-3">
+                      <Button
+                        onClick={handleGenerate}
+                        disabled={isGenerating}
+                        className="flex-1 bg-gradient-to-r from-coffee to-coffee-light hover:from-coffee-light hover:to-amber-warm text-white font-semibold h-11 shadow-lg shadow-coffee/20 transition-all duration-300 hover:shadow-coffee-light/30"
+                      >
+                        {isGenerating ? (
+                          <>
+                            <div className="h-4 w-4 mr-2 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                            Generating...
+                          </>
+                        ) : (
+                          <>
+                            <Sparkles className="h-4 w-4 mr-2" />
+                            Generate Prompt
+                          </>
+                        )}
+                      </Button>
+                      <Button
+                        onClick={handleReset}
+                        variant="outline"
+                        className="border-border/50 text-muted-foreground hover:text-foreground hover:bg-secondary/50 h-11 transition-all duration-200"
+                      >
+                        <RotateCcw className="h-4 w-4 mr-2" />
+                        Reset Form
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
             </div>
 
             {/* Right Column - Prompt Preview */}
-            <div className="lg:w-5/12">
+            <div className="lg:w-5/12 scroll-mt-24" ref={previewRef}>
               <div className="lg:sticky lg:top-[65px]">
                 <PromptPreview
                   prompt={generatedPrompt}
@@ -536,8 +552,39 @@ export default function Home() {
         </Tabs>
       </div>
 
+      {/* Mobile Sticky Action Bar */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 p-4 bg-white/90 backdrop-blur-lg border-t border-border/50 z-50 shadow-[0_-10px_40px_-10px_rgba(0,0,0,0.05)]">
+        <div className="flex gap-3 max-w-[1200px] mx-auto">
+          <Button
+            onClick={handleGenerate}
+            disabled={isGenerating}
+            className="flex-1 bg-gradient-to-r from-coffee to-coffee-light hover:from-coffee-light hover:to-amber-warm text-white font-semibold h-12 shadow-lg shadow-coffee/20"
+          >
+            {isGenerating ? (
+              <>
+                <div className="h-5 w-5 mr-2 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                Generating...
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-5 w-5 mr-2" />
+                Generate Prompt
+              </>
+            )}
+          </Button>
+          <Button
+            onClick={handleReset}
+            variant="outline"
+            size="icon"
+            className="h-12 w-12 shrink-0 border-border/50 text-muted-foreground"
+          >
+            <RotateCcw className="h-5 w-5" />
+          </Button>
+        </div>
+      </div>
+
       {/* Footer */}
-      <footer className="border-t border-border/30 mt-8">
+      <footer className="border-t border-border/30 lg:mt-8 pb-24 lg:pb-0">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3">
             <p className="text-[12px] font-medium text-muted-foreground/80">
