@@ -20,6 +20,7 @@ export interface FormData {
   customGayaDesain: string;
   tingkatOrnamen: string;
   posisiFoto: string;
+  jumlahFoto: string;
   
   colors: string[];
   
@@ -52,6 +53,7 @@ export const defaultV60FormData: FormData = {
   customGayaDesain: "",
   tingkatOrnamen: "Sedang",
   posisiFoto: "Kiri",
+  jumlahFoto: "Single Image",
   colors: [],
   bijiKopi: "Garden Strawberry",
   iceCubeMethod: "All In Serving Glass",
@@ -97,6 +99,7 @@ export const defaultCustomFormData: FormData = {
   customGayaDesain: "",
   tingkatOrnamen: "Sedang",
   posisiFoto: "Kiri",
+  jumlahFoto: "Single Image",
   colors: [],
   bijiKopi: "",
   iceCubeMethod: "",
@@ -135,6 +138,8 @@ export const GAYA_DESAIN_OPTIONS = [
 export const TINGKAT_ORNAMEN_OPTIONS = ["Minimal", "Sedang", "Ramai"];
 
 export const POSISI_FOTO_OPTIONS = ["Kiri", "Kanan", "Atas", "Bawah", "Tengah"];
+
+export const JUMLAH_FOTO_OPTIONS = ["Single Image", "Multiple Images"];
 
 export const BIJI_KOPI_OPTIONS = ["Garden Strawberry", "Prestige Berry"];
 

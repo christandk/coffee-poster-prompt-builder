@@ -167,6 +167,30 @@ export function DesignSettingsSection({
             </SelectContent>
           </Select>
         </div>
+
+        {/* Jumlah Foto */}
+        <div className="space-y-2">
+          <Label className="text-sm font-medium flex items-center gap-2 text-foreground/80">
+            <ImageIcon className="h-3.5 w-3.5 text-coffee-light/60" />
+            Jumlah Foto
+          </Label>
+          <Select
+            value={formData.jumlahFoto || "Single Image"}
+            onValueChange={(value) => onChange("jumlahFoto", value ?? "")}
+          >
+            <SelectTrigger className="bg-background/50 border-border/60 focus:border-coffee-light/50 transition-all duration-200">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="bg-card border-border">
+              <SelectItem value="Single Image" className="focus:bg-accent/50">
+                Single Image
+              </SelectItem>
+              <SelectItem value="Multiple Images" className="focus:bg-accent/50">
+                Multiple Images
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
     </div>
   );

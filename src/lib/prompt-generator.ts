@@ -57,11 +57,11 @@ ${data.yield || "[Yield]"}
   }
 
   // --- BUILD INSTRUCTIONS BLOCK ---
-  let instructionsBlock = `Use the uploaded image as the ONLY product source.
+  let instructionsBlock = `Use the uploaded image(s) as the ONLY product source.
 
-The uploaded image defines the product.
+The uploaded image(s) defines the product.
 
-The uploaded image must remain the primary visual object.
+The uploaded image(s) must remain the primary visual object.
 
 PRODUCT PRESERVATION RULE
 
@@ -109,11 +109,11 @@ Do not change the color of any visible object.
 
 Do not change the material of any visible object.
 
-The product itself must remain visually identical to the uploaded image.
+The product itself must remain visually identical to the uploaded image(s).
 
 PHOTO TREATMENT RULE
 
-The presentation style of the uploaded image must automatically adapt to the selected TEMA DESAIN.
+The presentation style of the uploaded image(s) must automatically adapt to the selected TEMA DESAIN.
 
 Choose the most suitable photo treatment that best matches the selected theme.
 
@@ -171,6 +171,18 @@ Theme elements may only appear in:
 Theme elements must never be added onto the beverage or coffee equipment.
 
 The selected theme may influence the poster design but must never alter the uploaded product.`;
+
+  if (data.jumlahFoto === "Multiple Images") {
+    instructionsBlock += `\n\nMULTIPLE IMAGES RULE
+
+The user has uploaded multiple product images.
+
+All uploaded images must be included in the poster design.
+
+Each individual image must automatically adapt its presentation style to the selected TEMA DESAIN.
+
+Determine the most suitable layout and photo treatment for each image (e.g., polaroid style, premium cutout, overlapping editorial frames, etc.) that best fits the selected theme and creates a cohesive composition.`;
+  }
 
   if (tab === "v60") {
     instructionsBlock += `\n\nINGREDIENT RULE
@@ -302,6 +314,9 @@ ${activeGaya}
 
 TINGKAT ORNAMEN:
 ${data.tingkatOrnamen}
+
+JUMLAH FOTO:
+${data.jumlahFoto || "Single Image"}
 
 POSISI FOTO:
 ${data.posisiFoto}
