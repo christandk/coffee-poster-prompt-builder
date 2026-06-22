@@ -150,6 +150,7 @@ export const ICE_CUBE_METHOD_OPTIONS = [
 ];
 
 export const PRESET_COLORS = [
+  // Dark / Deep
   { name: "Navy Blue", value: "#1a365d" },
   { name: "Black", value: "#1a1a1a" },
   { name: "Deep Red", value: "#7f1d1d" },
@@ -158,6 +159,18 @@ export const PRESET_COLORS = [
   { name: "Dark Brown", value: "#3e2723" },
   { name: "Charcoal", value: "#374151" },
   { name: "Midnight Purple", value: "#2e1065" },
+  
+  // Bright / Vibrant
+  { name: "Sky Blue", value: "#38bdf8" },
+  { name: "Coral", value: "#ff7f50" },
+  { name: "Sunny Yellow", value: "#facc15" },
+  { name: "Mint Green", value: "#34d399" },
+  { name: "Bright Pink", value: "#f472b6" },
+  { name: "Peach", value: "#ffdab9" },
+  { name: "Lavender", value: "#a78bfa" },
+  { name: "Orange", value: "#fb923c" },
+
+  // Earth / Neutral
   { name: "Teal", value: "#115e59" },
   { name: "Gold", value: "#854d0e" },
   { name: "Cream", value: "#fef3c7" },
